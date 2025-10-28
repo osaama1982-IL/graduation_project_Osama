@@ -1,0 +1,87 @@
+:root{
+  --brand-500: #4f46e5;
+  --brand-600: #4338ca;
+  --muted-500: #64748b;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --glass: rgba(255,255,255,0.6);
+  --radius-lg: 14px;
+  --radius-md: 10px;
+  --shadow-soft: 0 10px 30px rgba(2,6,23,0.08);
+}
+
+/* Global layout helpers */
+.container{
+  width:100%;
+  max-width:1100px;
+  margin:0 auto;
+  padding:0 20px;
+}
+
+/* Centering helpers: main pages should be visually centered for a clean, single-column layout */
+.centered-page{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height: calc(100vh - 72px); /* leave space for top nav */
+  padding: 28px 20px;
+}
+
+/* Ensure container contents stack and center nicely on small screens */
+.centered-page .container{display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+/* Narrow card constraint when centered */
+.centered-page .card--elevated{max-width:760px;width:100%}
+
+/* Constrain news grid inside centered pages to a readable column */
+.centered-page .news-grid{max-width:900px;width:100%}
+
+/* Typography */
+html,body{height:100%;}
+body{background:var(--bg);color:#0f172a;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3{color:#0f172a;margin:0}
+h1{font-size:1.9rem}
+h2{font-size:1.3rem}
+p{margin:0 0 12px 0;color:var(--muted-500)}
+
+/* Navigation */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:linear-gradient(180deg,rgba(255,255,255,0.6),rgba(255,255,255,0.5));backdrop-filter:blur(6px);border-bottom:1px solid rgba(15,23,42,0.04)}
+.nav__brand{display:flex;align-items:center;gap:12px;font-weight:700}
+.nav__brand img{height:36px;width:36px;border-radius:8px}
+.nav__links{display:flex;gap:12px;align-items:center}
+.nav__link{padding:8px 12px;border-radius:10px;color:var(--muted-500)}
+.nav__link--primary{background:linear-gradient(90deg,var(--brand-500),var(--brand-600));color:white}
+
+/* Buttons */
+.btn {
+  display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;border:none;cursor:pointer;font-weight:600;background:var(--brand-500);color:white;
+}
+.btn--outline{background:transparent;border:1px solid rgba(15,23,42,0.06);color:#0f172a}
+.btn--ghost{background:transparent;color:var(--muted-500)}
+
+/* Forms */
+.form-row{display:flex;gap:12px;align-items:center}
+.form-control{padding:10px 12px;border-radius:10px;border:1px solid #e6eefc;background:linear-gradient(180deg,#fff,#f8fafc)}
+.form-label{display:block;margin-bottom:6px;font-weight:600;color:#0f172a}
+
+/* Cards */
+.card--elevated{background:var(--card);border-radius:var(--radius-lg);box-shadow:var(--shadow-soft);padding:20px;border:1px solid rgba(15,23,42,0.04)}
+.card--compact{padding:12px;border-radius:var(--radius-md)}
+
+/* News grid tweaks */
+.news-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.news-item{background:var(--card);padding:16px;border-radius:12px;box-shadow:0 8px 20px rgba(2,6,23,0.04);border:1px solid rgba(15,23,42,0.03)}
+.news-item h4{margin:0 0 8px 0}
+.news-item .meta{font-size:12px;color:var(--muted-500);margin-bottom:8px}
+
+/* Responsive helpers */
+@media (max-width:800px){
+  .nav{padding:10px}
+  .container{padding:0 14px}
+  h1{font-size:1.6rem}
+}
+
+/* Small utility classes */
+.muted{color:var(--muted-500)}
+.text-center{text-align:center}
+.spaced{margin-top:12px}

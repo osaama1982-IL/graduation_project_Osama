@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Frontend Login Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        .success { color: green; }
+        .error { color: red; }
+        button { padding: 10px 15px; margin: 5px; }
+        input { padding: 8px; margin: 5px; width: 200px; }
+    </style>
+</head>
+<body>
+    <h1>Frontend Login Test</h1>
+    
+    <div class="test-section">
+        <h3>1. Test Proxy Connection</h3>
+        <button onclick="testProxy()">Test Proxy to Backend</button>
+        <div id="proxy-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>2. Test Login with Credentials</h3>
+        <input type="email" id="email" value="demo@test.com" placeholder="Email"><br>
+        <input type="password" id="password" value="Demo123456" placeholder="Password"><br>
+        <button onclick="testLogin()">Test Login</button>
+        <div id="login-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>3. Test Direct Backend Connection</h3>
+        <button onclick="testDirect()">Test Direct Backend</button>
+        <div id="direct-result"></div>
+    </div>
+
+    <script>
+        async function testProxy() {
+            const resultDiv = document.getElementById('proxy-result');
+            resultDiv.innerHTML = 'Testing proxy...';
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: 'test', password: 'test' })
+                });
+                
+                console.log('Proxy test response:', response.status);
+                resultDiv.innerHTML = `<span class="success">✅ Proxy working - Status: ${response.status}</span>`;
+            } catch (error) {
+                console.error('Proxy test error:', error);
+                resultDiv.innerHTML = `<span class="error">❌ Proxy failed: ${error.message}</span>`;
+            }
+        }
+        
+        async function testLogin() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const resultDiv = document.getElementById('login-result');
+            
+            resultDiv.innerHTML = 'Testing login...';
+            
+            try {
+                console.log('Testing login with:', email);
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                console.log('Login response:', data);
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `<span class="success">✅ Login successful! User: ${data.user.firstname}</span>`;
+                } else {
+                    resultDiv.innerHTML = `<span class="error">❌ Login failed: ${data.error}</span>`;
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                resultDiv.innerHTML = `<span class="error">❌ Network error: ${error.message}</span>`;
+            }
+        }
+        
+        async function testDirect() {
+            const resultDiv = document.getElementById('direct-result');
+            resultDiv.innerHTML = 'Testing direct connection...';
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: 'demo@test.com', password: 'Demo123456' })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    resultDiv.innerHTML = `<span class="success">✅ Direct connection working! User: ${data.user.firstname}</span>`;
+                } else {
+                    resultDiv.innerHTML = `<span class="error">❌ Direct connection failed: ${response.status}</span>`;
+                }
+            } catch (error) {
+                console.error('Direct test error:', error);
+                resultDiv.innerHTML = `<span class="error">❌ Direct connection failed: ${error.message}</span>`;
+            }
+        }
+    </script>
+</body>
+</html>

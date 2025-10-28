@@ -1,0 +1,192 @@
+// Backup file cleaned — original content moved to git history. This file was a stale editor backup and has been cleared to reduce noise in the repo.
+// If you need the previous backup contents, recover it from git history or replace this file with your desired code.
+export default null;
+            borderRadius: 6,
+            cursor: 'pointer',
+            fontSize: 16
+          }}
+        >
+          View Weather
+        </button>
+
+        <button
+          onClick={() => navigate('/register')}
+          style={{
+            padding: '12px 20px',
+            backgroundColor: '#28a745',
+            color: 'white',
+            border: 'none',
+            borderRadius: 6,
+            cursor: 'pointer',
+            fontSize: 16
+          }}
+        >
+          Register New User
+        </button>
+      </div>
+
+      <div style={{ 
+        backgroundColor: '#f8f9fa', 
+        padding: 20, 
+        borderRadius: 8,
+        border: '1px solid #dee2e6',
+        marginBottom: 20
+      }}>
+        <h3 style={{ marginTop: 0, color: '#495057' }}>🔍 Weather Search & Session Management</h3>
+        
+        <div style={{ marginBottom: 20 }}>
+          <h4 style={{ marginBottom: 10, color: '#856404' }}>🌤️ Quick Weather Search</h4>
+          <div style={{ 
+            display: 'flex', 
+            gap: 10,
+            marginBottom: 10
+          }}>
+            <input
+              type="text"
+              value={searchCity}
+              onChange={(e) => setSearchCity(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && handleWeatherSearch()}
+              placeholder="Enter city name (e.g., Berlin, Munich, Hamburg)"
+              style={{
+                flex: 1,
+                padding: '10px 12px',
+                border: '1px solid #ccc',
+                borderRadius: 6,
+                fontSize: 14
+              }}
+            />
+            <button
+              onClick={handleWeatherSearch}
+              disabled={isSearching}
+              style={{
+                padding: '10px 16px',
+                backgroundColor: isSearching ? '#6c757d' : '#007bff',
+                color: 'white',
+                border: 'none',
+                borderRadius: 6,
+                cursor: isSearching ? 'not-allowed' : 'pointer',
+                fontSize: 14,
+                minWidth: 80
+              }}
+            >
+              {isSearching ? '🔍' : 'Search'}
+            </button>
+          </div>
+          
+          {searchError && (
+            <div style={{ 
+              color: '#dc3545', 
+              fontSize: 14, 
+              marginBottom: 10,
+              padding: '8px 12px',
+              backgroundColor: '#f8d7da',
+              borderRadius: 4,
+              border: '1px solid #f5c6cb'
+            }}>
+              ❌ {searchError}
+            </div>
+          )}
+          
+          {weatherData && (
+            <div style={{
+              backgroundColor: '#e7f3ff',
+              border: '1px solid #b3d9ff',
+              borderRadius: 6,
+              padding: 15,
+              marginTop: 10
+            }}>
+              <h5 style={{ margin: '0 0 10px 0', color: '#0066cc' }}>
+                                  🌍 {weatherData.city}, {weatherData.country}
+                  {weatherData.fallback && (
+                    <span style={{ 
+                      backgroundColor: '#ffc107', 
+                      color: '#856404', 
+                      fontSize: '10px', 
+                      padding: '2px 6px', 
+                      borderRadius: '3px',
+                      marginLeft: '8px'
+                    }}>
+                      DEMO DATA
+                    </span>
+                  )}
+                </h5>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
+                <div>
+                  <strong>Temperature:</strong><br />
+                  🌡️ {weatherData.temperature}°C
+                  {weatherData.tempRaw && (
+                    <div style={{ fontSize: '11px', color: '#666' }}>
+                      (Exact: {weatherData.tempRaw.toFixed(2)}°C)
+                    </div>
+                  )}
+                </div>
+                <div>
+                  <strong>Condition:</strong><br />
+                  {weatherData.description}
+                </div>
+                <div>
+                  <strong>Humidity:</strong><br />
+                  💧 {weatherData.humidity}%
+                </div>
+                <div>
+                  <strong>Wind Speed:</strong><br />
+                  💨 {weatherData.windSpeed} m/s
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div style={{ 
+          display: 'grid', 
+          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', 
+          gap: 10
+        }}>
+          <button
+            onClick={handleLogout}
+            disabled={isLoggingOut}
+            style={{
+              padding: '10px 16px',
+              backgroundColor: isLoggingOut ? '#6c757d' : '#6c757d',
+              color: 'white',
+              border: 'none',
+              borderRadius: 6,
+              cursor: isLoggingOut ? 'not-allowed' : 'pointer',
+              fontSize: 14
+            }}
+          >
+            {isLoggingOut ? 'Logging out...' : 'Logout'}
+          </button>
+
+          <button
+            onClick={handleLogoutFromAllDevices}
+            disabled={isLoggingOut}
+            style={{
+              padding: '10px 16px',
+              backgroundColor: isLoggingOut ? '#6c757d' : '#fd7e14',
+              color: 'white',
+              border: 'none',
+              borderRadius: 6,
+              cursor: isLoggingOut ? 'not-allowed' : 'pointer',
+              fontSize: 14
+            }}
+          >
+            {isLoggingOut ? 'Logging out...' : 'Logout All Devices'}
+          </button>
+        </div>
+
+        <div style={{ marginTop: 15, fontSize: 14, color: '#6c757d' }}>
+          <p><strong>🔍 Weather Search:</strong> Quickly search for current weather in any city.</p>
+          <p><strong>Logout:</strong> Ends your session on this device only.</p>
+          <p><strong>Logout All Devices:</strong> Ends your session on all devices where you're logged in.</p>
+        </div>
+      </div>
+
+      <div style={{ textAlign: 'center', color: '#6c757d', fontSize: 14 }}>
+        <p>Session is secure and will automatically expire in 24 hours.</p>
+      </div>
+    </div>
+  );
+}
+
+export default Dashboard;

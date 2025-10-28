@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Comprehensive Login Test</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            padding: 20px; 
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section { 
+            margin: 20px 0; 
+            padding: 15px; 
+            border: 1px solid #e0e0e0; 
+            border-radius: 8px;
+            background: #fafafa;
+        }
+        .success { color: #28a745; font-weight: bold; }
+        .error { color: #dc3545; font-weight: bold; }
+        .info { color: #007bff; }
+        button { 
+            padding: 10px 20px; 
+            margin: 5px; 
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-warning { background: #ffc107; color: black; }
+        .btn-danger { background: #dc3545; color: white; }
+        input { 
+            padding: 8px 12px; 
+            margin: 5px; 
+            width: 250px; 
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .log-output {
+            background: #1e1e1e;
+            color: #fff;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+        h1 { color: #333; text-align: center; }
+        h3 { color: #555; border-bottom: 2px solid #007bff; padding-bottom: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Comprehensive Login Test Suite</h1>
+        
+        <div class="test-section">
+            <h3>🚀 Quick Tests</h3>
+            <button class="btn-success" onclick="runAllTests()">Run All Tests</button>
+            <button class="btn-primary" onclick="testProxyOnly()">Test Proxy</button>
+            <button class="btn-primary" onclick="testLoginOnly()">Test Login</button>
+            <button class="btn-warning" onclick="clearLog()">Clear Log</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔑 Manual Login Test</h3>
+            <div>
+                <input type="email" id="email" value="demo@test.com" placeholder="Email">
+                <input type="password" id="password" value="Demo123456" placeholder="Password">
+                <label>
+                    <input type="checkbox" id="rememberMe"> Remember Me
+                </label>
+            </div>
+            <button class="btn-success" onclick="manualLogin()">Test Manual Login</button>
+            <div id="manual-result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔧 Component Tests</h3>
+            <button class="btn-primary" onclick="testAuthContext()">Test AuthContext</button>
+            <button class="btn-primary" onclick="testNavigation()">Test Navigation</button>
+            <button class="btn-primary" onclick="testStorage()">Test Storage</button>
+            <button class="btn-danger" onclick="testDirectBackend()">Test Direct Backend</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>📊 Test Results</h3>
+            <div id="test-output" class="log-output">
+                Ready to run tests...<br>
+                Click "Run All Tests" to start comprehensive testing.
+            </div>
+        </div>
+    </div>
+
+    <script src="/test-script.js"></script>
+    <script>
+        // Override console.log to display in our output
+        const originalLog = console.log;
+        const originalError = console.error;
+        const outputDiv = document.getElementById('test-output');
+        
+        function logToOutput(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type === 'error' ? 'error' : type === 'success' ? 'success' : 'info';
+            outputDiv.innerHTML += `<span class="${className}">[${timestamp}] ${message}</span><br>`;
+            outputDiv.scrollTop = outputDiv.scrollHeight;
+        }
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            logToOutput(args.join(' '));
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            logToOutput(args.join(' '), 'error');
+        };
+        
+        // Test functions
+        async function runAllTests() {
+            clearLog();
+            console.log('🚀 Starting comprehensive test suite...');
+            
+            try {
+                const result = await window.runLoginTests();
+                if (result.success) {
+                    console.log('✅ All tests completed successfully!');
+                } else {
+                    console.log('❌ Some tests failed. Check details above.');
+                }
+            } catch (error) {
+                console.error('❌ Test suite failed:', error);
+            }
+        }
+        
+        async function testProxyOnly() {
+            clearLog();
+            console.log('🔄 Testing proxy connection...');
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: 'test', password: 'test' })
+                });
+                console.log(`✅ Proxy working - Status: ${response.status}`);
+            } catch (error) {
+                console.error('❌ Proxy failed:', error);
+            }
+        }
+        
+        async function testLoginOnly() {
+            clearLog();
+            console.log('🔐 Testing login functionality...');
+            
+            try {
+                const result = await window.testLogin();
+                if (result.success) {
+                    console.log('✅ Login test successful!');
+                } else {
+                    console.log('❌ Login test failed:', result.error);
+                }
+            } catch (error) {
+                console.error('❌ Login test error:', error);
+            }
+        }
+        
+        async function manualLogin() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
+            const resultDiv = document.getElementById('manual-result');
+            
+            clearLog();
+            console.log(`🔐 Manual login test with: ${email}`);
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password, rememberMe })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    console.log('✅ Manual login successful!');
+                    console.log(`User: ${data.user.firstname} ${data.user.lastname}`);
+                    console.log(`Email: ${data.user.email}`);
+                    console.log(`Token: ${data.token.substring(0, 20)}...`);
+                    resultDiv.innerHTML = `<span class="success">✅ Login successful as ${data.user.firstname}!</span>`;
+                } else {
+                    console.log('❌ Manual login failed:', data.error);
+                    resultDiv.innerHTML = `<span class="error">❌ Login failed: ${data.error}</span>`;
+                }
+            } catch (error) {
+                console.error('❌ Manual login error:', error);
+                resultDiv.innerHTML = `<span class="error">❌ Network error: ${error.message}</span>`;
+            }
+        }
+        
+        function testAuthContext() {
+            clearLog();
+            console.log('🔧 Testing AuthContext...');
+            window.testAuth();
+        }
+        
+        function testNavigation() {
+            clearLog();
+            console.log('🧭 Testing navigation...');
+            window.testNav();
+        }
+        
+        function testStorage() {
+            clearLog();
+            console.log('💾 Testing storage...');
+            
+            // Test localStorage
+            try {
+                localStorage.setItem('test', 'localStorage works');
+                const result = localStorage.getItem('test');
+                localStorage.removeItem('test');
+                console.log('✅ localStorage:', result);
+            } catch (error) {
+                console.error('❌ localStorage error:', error);
+            }
+            
+            // Test sessionStorage
+            try {
+                sessionStorage.setItem('test', 'sessionStorage works');
+                const result = sessionStorage.getItem('test');
+                sessionStorage.removeItem('test');
+                console.log('✅ sessionStorage:', result);
+            } catch (error) {
+                console.error('❌ sessionStorage error:', error);
+            }
+        }
+        
+        async function testDirectBackend() {
+            clearLog();
+            console.log('🔗 Testing direct backend connection...');
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        email: 'demo@test.com', 
+                        password: 'Demo123456' 
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('✅ Direct backend connection working!');
+                    console.log(`User: ${data.user.firstname}`);
+                } else {
+                    console.log(`❌ Direct backend failed: ${response.status}`);
+                }
+            } catch (error) {
+                console.error('❌ Direct backend error:', error);
+            }
+        }
+        
+        function clearLog() {
+            outputDiv.innerHTML = '';
+        }
+        
+        // Initialize
+        console.log('🎯 Test suite ready! Click any button to start testing.');
+    </script>
+</body>
+</html>

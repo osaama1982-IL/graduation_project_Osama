@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Redirect Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #e0e7ff;
+            border-radius: 8px;
+        }
+        .success { border-color: #10b981; background: #f0fdf4; }
+        .error { border-color: #ef4444; background: #fef2f2; }
+        .info { border-color: #3b82f6; background: #eff6ff; }
+        button {
+            background: #8ec5fc;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #7c3aed; }
+        .log { 
+            background: #f8fafc; 
+            padding: 10px; 
+            border-radius: 4px; 
+            margin: 10px 0; 
+            font-family: monospace; 
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Login & Redirect Flow Test</h1>
+        
+        <div class="test-section info">
+            <h3>Test Instructions:</h3>
+            <ol>
+                <li>Click "Test Login Flow" to test the authentication</li>
+                <li>Check if redirection to weather page works</li>
+                <li>Verify protected route access</li>
+            </ol>
+        </div>
+
+        <div class="test-section">
+            <h3>Quick Tests:</h3>
+            <button onclick="testLoginAPI()">Test Login API</button>
+            <button onclick="testProtectedRoute()">Test Protected Route</button>
+            <button onclick="testRedirection()">Test Redirection</button>
+            <button onclick="clearLog()">Clear Log</button>
+        </div>
+
+        <div class="test-section">
+            <h3>Navigation Tests:</h3>
+            <button onclick="window.location.href='/login'">Go to Login Page</button>
+            <button onclick="window.location.href='/weather'">Go to Weather Page (Protected)</button>
+            <button onclick="window.location.href='/dashboard'">Go to Dashboard (Protected)</button>
+            <button onclick="window.location.href='/'">Go to Home</button>
+        </div>
+
+        <div class="test-section">
+            <h3>Test Results:</h3>
+            <div id="log" class="log">Ready to test...\n</div>
+        </div>
+    </div>
+
+    <script>
+        function log(message) {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.textContent += `[${timestamp}] ${message}\n`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        function clearLog() {
+            document.getElementById('log').textContent = 'Log cleared...\n';
+        }
+
+        async function testLoginAPI() {
+            log('Testing Login API...');
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        email: 'test@example.com',
+                        password: 'password123'
+                    })
+                });
+
+                log(`Response Status: ${response.status}`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    log('✅ Login API accessible');
+                    log(`Response: ${JSON.stringify(data, null, 2)}`);
+                } else {
+                    const errorText = await response.text();
+                    log(`❌ Login failed: ${errorText}`);
+                }
+            } catch (error) {
+                log(`❌ Network error: ${error.message}`);
+            }
+        }
+
+        async function testProtectedRoute() {
+            log('Testing Protected Route Access...');
+            
+            try {
+                const response = await fetch('/api/weather?city=Berlin', {
+                    headers: {
+                        'Authorization': 'Bearer test-token'
+                    }
+                });
+
+                log(`Weather API Response Status: ${response.status}`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    log('✅ Weather API accessible');
+                } else {
+                    log('❌ Weather API requires authentication');
+                }
+            } catch (error) {
+                log(`❌ Weather API error: ${error.message}`);
+            }
+        }
+
+        function testRedirection() {
+            log('Testing Redirection Flow...');
+            log('1. Attempting to access protected route...');
+            
+            // Simulate accessing protected route
+            const protectedUrl = '/weather';
+            log(`2. Navigating to: ${protectedUrl}`);
+            
+            // This will trigger the actual redirection logic
+            window.location.href = protectedUrl;
+        }
+
+        // Check if we came from a redirect
+        window.addEventListener('load', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('from')) {
+                log(`🔄 Redirected from: ${urlParams.get('from')}`);
+            }
+            
+            // Check localStorage for any auth data
+            const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+            const user = localStorage.getItem('user') || sessionStorage.getItem('user');
+            
+            if (token && user) {
+                log('✅ Found stored auth data');
+                log(`User: ${user}`);
+                log(`Token: ${token.substring(0, 20)}...`);
+            } else {
+                log('ℹ️ No stored auth data found');
+            }
+        });
+    </script>
+</body>
+</html>

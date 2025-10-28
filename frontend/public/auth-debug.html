@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Auth Flow Debug</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 8px; }
+        .success { color: green; }
+        .error { color: red; }
+        button { padding: 10px 15px; margin: 5px; cursor: pointer; }
+        .log { background: #f5f5f5; padding: 10px; border-radius: 4px; font-family: monospace; }
+    </style>
+</head>
+<body>
+    <h1>🔐 Authentication Flow Debug</h1>
+    
+    <div class="test-section">
+        <h3>1. Test Login + Redirect</h3>
+        <button onclick="testCompleteFlow()">Test Complete Login Flow</button>
+        <div id="flow-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>2. Check Current Auth State</h3>
+        <button onclick="checkAuthState()">Check Auth State</button>
+        <div id="auth-state"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>3. Test Navigation</h3>
+        <button onclick="testNavigation()">Navigate to Weather</button>
+        <div id="nav-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>4. Clear Auth State</h3>
+        <button onclick="clearAuth()">Clear All Auth Data</button>
+        <div id="clear-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Console Log</h3>
+        <div id="console-log" class="log"></div>
+    </div>
+
+    <script src="/auth-flow-test.js"></script>
+    <script>
+        // Capture console logs
+        const logDiv = document.getElementById('console-log');
+        const originalLog = console.log;
+        const originalError = console.error;
+        
+        function addLog(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const color = type === 'error' ? 'red' : type === 'success' ? 'green' : 'black';
+            logDiv.innerHTML += `<div style="color: ${color}">[${timestamp}] ${message}</div>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            addLog(args.join(' '));
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            addLog(args.join(' '), 'error');
+        };
+        
+        async function testCompleteFlow() {
+            const resultDiv = document.getElementById('flow-result');
+            resultDiv.innerHTML = 'Testing complete flow...';
+            
+            try {
+                console.log('🚀 Starting complete authentication flow test');
+                
+                // Step 1: Login
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'demo@test.com',
+                        password: 'Demo123456',
+                        rememberMe: false
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('✅ Login API successful');
+                    
+                    // Step 2: Simulate AuthContext login
+                    sessionStorage.setItem('user', JSON.stringify(data.user));
+                    sessionStorage.setItem('token', data.token);
+                    console.log('✅ Auth data stored');
+                    
+                    // Step 3: Check authentication
+                    const isAuth = !!(sessionStorage.getItem('user') && sessionStorage.getItem('token'));
+                    console.log('✅ Authentication status:', isAuth);
+                    
+                    // Step 4: Simulate navigation check
+                    if (isAuth) {
+                        console.log('✅ User authenticated, would redirect to /weather');
+                        resultDiv.innerHTML = '<span class="success">✅ Complete flow successful! User would be redirected to weather page.</span>';
+                        
+                        // Simulate ProtectedRoute logic
+                        setTimeout(() => {
+                            console.log('🧭 Simulating navigation to /weather...');
+                            window.location.href = '/weather';
+                        }, 2000);
+                    } else {
+                        console.log('❌ Authentication check failed');
+                        resultDiv.innerHTML = '<span class="error">❌ Authentication check failed</span>';
+                    }
+                } else {
+                    console.log('❌ Login API failed:', response.status);
+                    resultDiv.innerHTML = '<span class="error">❌ Login failed</span>';
+                }
+            } catch (error) {
+                console.error('❌ Flow test error:', error);
+                resultDiv.innerHTML = '<span class="error">❌ Error: ' + error.message + '</span>';
+            }
+        }
+        
+        function checkAuthState() {
+            const stateDiv = document.getElementById('auth-state');
+            
+            const user = sessionStorage.getItem('user');
+            const token = sessionStorage.getItem('token');
+            const userLocal = localStorage.getItem('user');
+            const tokenLocal = localStorage.getItem('token');
+            
+            const isAuth = !!(user && token) || !!(userLocal && tokenLocal);
+            
+            stateDiv.innerHTML = `
+                <strong>Session Storage:</strong><br>
+                User: ${user ? JSON.parse(user).firstname : 'None'}<br>
+                Token: ${token ? 'Present' : 'None'}<br><br>
+                <strong>Local Storage:</strong><br>
+                User: ${userLocal ? JSON.parse(userLocal).firstname : 'None'}<br>
+                Token: ${tokenLocal ? 'Present' : 'None'}<br><br>
+                <strong>Overall Auth Status:</strong> ${isAuth ? '✅ Authenticated' : '❌ Not Authenticated'}
+            `;
+            
+            console.log('Auth state check:', { isAuth, user: user ? 'present' : 'none', token: token ? 'present' : 'none' });
+        }
+        
+        function testNavigation() {
+            const navDiv = document.getElementById('nav-result');
+            console.log('🧭 Testing navigation to /weather');
+            
+            navDiv.innerHTML = 'Navigating to weather page...';
+            setTimeout(() => {
+                window.location.href = '/weather';
+            }, 1000);
+        }
+        
+        function clearAuth() {
+            const clearDiv = document.getElementById('clear-result');
+            
+            sessionStorage.removeItem('user');
+            sessionStorage.removeItem('token');
+            localStorage.removeItem('user');
+            localStorage.removeItem('token');
+            localStorage.removeItem('rememberMe');
+            localStorage.removeItem('loginTime');
+            
+            clearDiv.innerHTML = '<span class="success">✅ All auth data cleared</span>';
+            console.log('🧹 All authentication data cleared');
+        }
+        
+        console.log('🎯 Auth flow debug page loaded. Use buttons to test authentication flow.');
+    </script>
+</body>
+</html>

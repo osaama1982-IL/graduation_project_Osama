@@ -1,0 +1,159 @@
+:root{
+  --bg-1: #667eea;
+  --bg-2: #764ba2;
+  --card-bg: rgba(255,255,255,0.95);
+  --muted: #64748b;
+  --accent: #4f46e5;
+  --success: #10b981;
+  --danger: #ef4444;
+  --glass: rgba(255,255,255,0.6);
+}
+
+/* App base */
+html,body,#root{height:100%;margin:0}
+body{font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; -webkit-font-smoothing:antialiased}
+
+/* Homepage layout */
+.homepage{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  background: linear-gradient(135deg,var(--bg-1) 0%, var(--bg-2) 100%);
+  color: white;
+  overflow:hidden;
+}
+
+.homepage__bg{position:absolute;inset:0;pointer-events:none;opacity:0.35}
+.homepage__container{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:40px 20px}
+
+.hero{max-width:900px;text-align:center;margin-bottom:48px}
+.hero__emoji{font-size:4.5rem;filter:drop-shadow(0 6px 18px rgba(0,0,0,0.18));margin-bottom:12px}
+.hero__title{font-size:3rem;line-height:1;letter-spacing:-0.02em;margin:0;background:linear-gradient(45deg,#fff,#e2e8f0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero__subtitle{color:rgba(255,255,255,0.92);max-width:720px;margin:14px auto 0;font-size:1.05rem}
+
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;max-width:980px;width:100%;margin:36px 0}
+.card{background:var(--card-bg);backdrop-filter:blur(8px);border-radius:16px;padding:28px;border:1px solid rgba(255,255,255,0.18);box-shadow:0 20px 40px rgba(2,6,23,0.18);color:#0f172a;transition:transform .28s ease,box-shadow .28s ease}
+.card:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 30px 60px rgba(2,6,23,0.22)}
+.card__emoji{font-size:2.6rem;margin-bottom:14px}
+.card__title{font-weight:700;margin:0 0 8px 0;color:#0f172a}
+.card__desc{color:var(--muted);margin:0;font-size:0.98rem}
+
+.cta{margin-top:12px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;border:none;cursor:pointer;font-weight:600}
+.btn--primary{background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:white;box-shadow:0 6px 22px rgba(59,130,246,0.18)}
+.btn--secondary{background:linear-gradient(135deg,#10b981,#047857);color:white}
+
+.footer-link{margin-top:20px;color:rgba(255,255,255,0.85);text-decoration:none;border:1px solid rgba(255,255,255,0.14);padding:8px 16px;border-radius:20px;display:inline-block}
+.footer-link:hover{background:rgba(255,255,255,0.06)}
+
+/* small screens tweaks */
+@media (max-width:640px){
+  .hero__title{font-size:2rem}
+  .hero__emoji{font-size:3rem}
+  .card{padding:18px;border-radius:12px}
+}
+
+/* Animations */
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-18px) rotate(2deg)}}
+@keyframes bounce{0%,20%,50%,80%,100%{transform:translateY(0)}40%{transform:translateY(-16px)}60%{transform:translateY(-8px)}}
+.animated--float{animation:float 6s ease-in-out infinite}
+.animated--bounce{animation:bounce 2s ease-in-out infinite}
+
+/* Weather pages */
+.weather-page{
+  min-height:100vh;
+  padding:48px 20px;
+  background: linear-gradient(180deg, rgba(245,247,250,0.6) 0%, rgba(236,239,241,0.6) 100%);
+  display:flex;align-items:flex-start;justify-content:center;
+}
+
+.weather-container{width:100%;max-width:1100px}
+
+.weather-card{background:white;border-radius:16px;padding:28px;box-shadow:0 12px 34px rgba(2,6,23,0.06);border:1px solid rgba(15,23,42,0.04);margin-bottom:20px}
+
+.user-header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.user-header .info{display:flex;flex-direction:column}
+.user-header .status{background:var(--success);color:white;padding:6px 12px;border-radius:999px;font-weight:600}
+
+.city-search{display:flex;gap:10px;align-items:center;margin-top:8px}
+.city-search input{flex:1;padding:12px 14px;border-radius:12px;border:1px solid #e6eefc;font-size:1rem}
+.city-search button{padding:12px 16px;border-radius:12px;border:none;background:linear-gradient(135deg,#3b82f6,#6366f1);color:white;font-weight:700;cursor:pointer}
+
+.weather-grid{display:grid;grid-template-columns:1fr 360px;gap:20px}
+@media (max-width:980px){.weather-grid{grid-template-columns:1fr}}
+
+.weather-main{display:flex;flex-direction:column;gap:16px}
+.weather-card h1{margin:0 0 8px 0;color:var(--accent)}
+
+/* News specific */
+.news-hero{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.news-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.news-article{background:white;padding:18px;border-radius:12px;box-shadow:0 8px 20px rgba(2,6,23,0.06);border:1px solid rgba(15,23,42,0.04)}
+.news-article h3{margin:0 0 8px 0;font-size:1.05rem}
+.news-article p{color:#374151}
+.news-article .meta{font-size:12px;color:#94a3b8;margin-bottom:8px}
+.article-cta{margin-top:12px;display:flex;gap:8px;align-items:center}
+.btn-ghost{background:#f1f5f9;padding:8px 12px;border-radius:8px;color:#374151;text-decoration:none}
+.btn-primary{background:linear-gradient(135deg,#06b6d4,#3b82f6);color:white;padding:8px 12px;border-radius:8px;border:none;cursor:pointer}
+
+.small-muted{font-size:0.9rem;color:var(--muted)}
+
+
+/* Accessibility helpers */
+.sr-only{position:absolute;border:0;padding:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;clip-path:inset(50%);margin:-1px}
+
+/* Skip link: hidden but visible on keyboard focus */
+.skip-link{position:fixed;left:12px;top:12px;background:var(--card-bg);color:#0f172a;padding:10px 14px;border-radius:8px;z-index:9999;border:1px solid rgba(15,23,42,0.06);box-shadow:0 6px 18px rgba(2,6,23,0.12);text-decoration:none}
+.skip-link.sr-only{clip:rect(0 0 0 0);clip-path:inset(50%)}
+.skip-link:focus{clip:auto;clip-path:none;left:12px;top:12px}
+
+/* Visible focus ring for keyboard users */
+:where(a,button,input,select,textarea){outline:none}
+:where(a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible){outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+
+/* Reduce heavy hover effects and large shadows on small screens */
+@media (max-width:640px){
+  .card{box-shadow:0 6px 18px rgba(2,6,23,0.08);transform:none}
+  .card:hover{transform:none;box-shadow:0 8px 22px rgba(2,6,23,0.1)}
+  .card__emoji{filter:none}
+}
+
+/* Professional form and UI polish */
+:root{
+  --form-bg: rgba(255,255,255,0.98);
+  --input-border: #e6eefc;
+  --input-bg: #ffffff;
+  --muted-2: #6b7280;
+}
+
+/* Center generic forms and make them feel like cards */
+form{max-width:480px;margin:18px auto;padding:20px;background:var(--form-bg);border-radius:12px;border:1px solid rgba(15,23,42,0.04);box-shadow:0 18px 40px rgba(2,6,23,0.06);color:#0f172a}
+
+form h1, form h2, form h3{margin-top:0;text-align:center}
+
+label{display:block;font-weight:600;margin:10px 0 6px 0;color:#0f172a}
+input[type="text"],input[type="email"],input[type="password"],select,textarea{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--input-border);background:var(--input-bg);font-size:1rem;color:#0f172a;box-shadow:inset 0 1px 2px rgba(15,23,42,0.03);transition:box-shadow .18s ease,transform .12s ease}
+input::placeholder,textarea::placeholder{color:#9ca3af}
+input:focus,select:focus,textarea:focus{box-shadow:0 6px 20px rgba(79,70,229,0.08);transform:translateY(-1px)}
+
+.form-row{display:flex;gap:12px}
+.form-row .col{flex:1}
+
+.form-actions{display:flex;gap:12px;justify-content:center;margin-top:14px}
+.btn--primary, .btn-primary{background:linear-gradient(135deg,var(--accent),#5b21b6);color:white;padding:10px 16px;border-radius:10px;border:none;box-shadow:0 8px 24px rgba(79,70,229,0.16)}
+.btn--secondary{background:transparent;border:1px solid #e6eefc;color:#0f172a;padding:10px 14px;border-radius:10px}
+.btn--primary:active{transform:translateY(1px)}
+
+.helper-text{font-size:0.9rem;color:var(--muted-2);margin-top:8px;text-align:center}
+
+/* Small screens: full-width and reduced padding */
+@media (max-width:640px){
+  form{margin:14px;padding:16px;border-radius:10px}
+  .form-row{flex-direction:column}
+}
+
+/* Tidy header/nav buttons to a pill style */
+.btn{border-radius:999px;padding:8px 12px}
+.btn--primary{padding:10px 16px;border-radius:12px}
+
+

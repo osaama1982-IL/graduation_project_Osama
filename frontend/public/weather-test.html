@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weather Route Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 8px; }
+        .success { color: green; }
+        .error { color: red; }
+        .info { color: blue; }
+        button { padding: 10px 15px; margin: 5px; cursor: pointer; }
+        .log { background: #f5f5f5; padding: 10px; border-radius: 4px; font-family: monospace; max-height: 300px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+    <h1>🌤️ Weather Route Test</h1>
+    
+    <div class="test-section">
+        <h3>Current Status</h3>
+        <p>Current URL: <span id="current-url"></span></p>
+        <p>Auth Status: <span id="auth-status"></span></p>
+    </div>
+    
+    <div class="test-section">
+        <h3>1. Login First</h3>
+        <button onclick="doLogin()">Login with Test Credentials</button>
+        <div id="login-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>2. Access Weather Page</h3>
+        <button onclick="accessWeather()">Go to Weather Page</button>
+        <div id="weather-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>3. Direct Navigation Test</h3>
+        <button onclick="directWeather()">Direct Link to Weather</button>
+        <div id="direct-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>4. Debug Info</h3>
+        <button onclick="showDebugInfo()">Show Debug Info</button>
+        <div id="debug-info"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Console Log</h3>
+        <div id="console-log" class="log"></div>
+    </div>
+
+    <script>
+        // Initialize
+        document.getElementById('current-url').textContent = window.location.href;
+        
+        // Console logging
+        const logDiv = document.getElementById('console-log');
+        const originalLog = console.log;
+        const originalError = console.error;
+        
+        function addLog(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const color = type === 'error' ? 'red' : type === 'success' ? 'green' : 'black';
+            logDiv.innerHTML += `<div style="color: ${color}">[${timestamp}] ${message}</div>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            addLog(args.join(' '));
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            addLog(args.join(' '), 'error');
+        };
+        
+        function checkAuthStatus() {
+            const user = sessionStorage.getItem('user') || localStorage.getItem('user');
+            const token = sessionStorage.getItem('token') || localStorage.getItem('token');
+            const isAuth = !!(user && token);
+            
+            document.getElementById('auth-status').innerHTML = isAuth ? 
+                '<span class="success">✅ Authenticated</span>' : 
+                '<span class="error">❌ Not Authenticated</span>';
+            
+            return isAuth;
+        }
+        
+        async function doLogin() {
+            const resultDiv = document.getElementById('login-result');
+            resultDiv.innerHTML = 'Logging in...';
+            
+            try {
+                console.log('🔐 Attempting login...');
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'demo@test.com',
+                        password: 'Demo123456',
+                        rememberMe: false
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('✅ Login successful');
+                    
+                    // Store auth data
+                    sessionStorage.setItem('user', JSON.stringify(data.user));
+                    sessionStorage.setItem('token', data.token);
+                    
+                    resultDiv.innerHTML = '<span class="success">✅ Login successful!</span>';
+                    checkAuthStatus();
+                } else {
+                    console.log('❌ Login failed:', response.status);
+                    resultDiv.innerHTML = '<span class="error">❌ Login failed</span>';
+                }
+            } catch (error) {
+                console.error('❌ Login error:', error);
+                resultDiv.innerHTML = '<span class="error">❌ Error: ' + error.message + '</span>';
+            }
+        }
+        
+        function accessWeather() {
+            const resultDiv = document.getElementById('weather-result');
+            console.log('🌤️ Attempting to access weather page...');
+            
+            if (checkAuthStatus()) {
+                console.log('✅ User authenticated, navigating to weather page');
+                resultDiv.innerHTML = 'Navigating to weather page...';
+                setTimeout(() => {
+                    window.location.href = '/weather';
+                }, 1000);
+            } else {
+                console.log('❌ User not authenticated, cannot access weather page');
+                resultDiv.innerHTML = '<span class="error">❌ Please login first</span>';
+            }
+        }
+        
+        function directWeather() {
+            const resultDiv = document.getElementById('direct-result');
+            console.log('🔗 Direct navigation to weather page...');
+            resultDiv.innerHTML = 'Attempting direct access...';
+            
+            setTimeout(() => {
+                window.location.href = '/weather';
+            }, 500);
+        }
+        
+        function showDebugInfo() {
+            const debugDiv = document.getElementById('debug-info');
+            
+            const sessionUser = sessionStorage.getItem('user');
+            const sessionToken = sessionStorage.getItem('token');
+            const localUser = localStorage.getItem('user');
+            const localToken = localStorage.getItem('token');
+            
+            debugDiv.innerHTML = `
+                <h4>Storage Debug:</h4>
+                <strong>Session Storage:</strong><br>
+                User: ${sessionUser ? JSON.parse(sessionUser).firstname : 'None'}<br>
+                Token: ${sessionToken ? 'Present (length: ' + sessionToken.length + ')' : 'None'}<br><br>
+                
+                <strong>Local Storage:</strong><br>
+                User: ${localUser ? JSON.parse(localUser).firstname : 'None'}<br>
+                Token: ${localToken ? 'Present (length: ' + localToken.length + ')' : 'None'}<br><br>
+                
+                <strong>Current URL:</strong> ${window.location.href}<br>
+                <strong>Browser:</strong> ${navigator.userAgent}<br>
+            `;
+            
+            console.log('Debug info displayed');
+        }
+        
+        // Initialize auth status check
+        checkAuthStatus();
+        console.log('🎯 Weather route test loaded. Please login first, then try accessing weather page.');
+    </script>
+</body>
+</html>
